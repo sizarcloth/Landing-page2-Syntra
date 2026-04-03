@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Synthra AI — Write Smarter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue: #4F8EF7;
+      --purple: #9B5CF6;
+      --cyan: #22D3EE;
+      --dark: #07080F;
+      --card: #0E1120;
+      --border: rgba(255,255,255,0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--dark);
+      color: #E2E8F0;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Gradient mesh blobs ── */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Gradient text ── */
+    .grad-text {
+      background: linear-gradient(135deg, #4F8EF7 0%, #9B5CF6 55%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Glass card ── */
+    .glass {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(7, 8, 15, 0.7);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* ── CTA button ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #4F8EF7, #9B5CF6);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(79,142,247,0.35);
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(79,142,247,0.55); }
+    .btn-primary:hover::after { opacity: 1; }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: #94A3B8;
+      font-family: 'Syne', sans-serif;
+      font-weight: 500;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .btn-ghost:hover { border-color: #4F8EF7; color: #fff; background: rgba(79,142,247,0.08); }
+
+    /* ── Feature card hover ── */
+    .feature-card {
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(79,142,247,0.12);
+      border-color: rgba(79,142,247,0.3);
+    }
+
+    /* ── Step connector line ── */
+    .step-line {
+      position: absolute;
+      top: 28px;
+      left: calc(50% + 36px);
+      width: calc(100% - 72px);
+      height: 1px;
+      background: linear-gradient(90deg, rgba(79,142,247,0.5), rgba(155,92,246,0.2));
+    }
+
+    /* ── Pricing card ── */
+    .price-card {
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .price-card:hover { transform: translateY(-6px); }
+    .price-popular {
+      background: linear-gradient(135deg, rgba(79,142,247,0.12), rgba(155,92,246,0.12));
+      border-color: rgba(79,142,247,0.4) !important;
+      box-shadow: 0 0 50px rgba(79,142,247,0.1);
+    }
+
+    /* ── Testimonial ── */
+    .testimonial-card {
+      transition: transform 0.25s;
+    }
+    .testimonial-card:hover { transform: translateY(-4px); }
+
+    /* ── Animated gradient border ── */
+    @keyframes border-spin {
+      from { --angle: 0deg; }
+      to   { --angle: 360deg; }
+    }
+
+    /* ── Hero badge pulse ── */
+    @keyframes pulse-ring {
+      0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79,142,247,0.5); }
+      70%  { transform: scale(1);    box-shadow: 0 0 0 10px rgba(79,142,247,0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79,142,247,0); }
+    }
+    .pulse-dot { animation: pulse-ring 2.2s ease-out infinite; }
+
+    /* ── Scroll-fade-in ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(79,142,247,0.4); border-radius: 3px; }
+
+    /* ── Section dividers ── */
+    .section-divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, #4F8EF7, #9B5CF6);
+      border-radius: 2px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* ── Icon wrapper ── */
+    .icon-box {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(79,142,247,0.15), rgba(155,92,246,0.15));
+      border: 1px solid rgba(79,142,247,0.2);
+    }
+
+    /* ── Stars ── */
+    .stars { color: #FBBF24; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ────────────────────────── NAV ────────────────────────── -->
+<nav>
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="#" class="font-display text-xl font-800 text-white tracking-tight flex items-center gap-2" style="font-family:'Syne',sans-serif;font-weight:800;">
+      <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#4F8EF7,#9B5CF6);">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L12.5 4.25V10.75L7 14L1.5 10.75V4.25L7 1Z" fill="white" opacity="0.9"/></svg>
+      </span>
+      Synthra
+    </a>
+
+    <div class="hidden md:flex items-center gap-8 text-sm text-slate-400" style="font-family:'Syne',sans-serif;">
+      <a href="#features" class="hover:text-white transition-colors">Features</a>
+      <a href="#how" class="hover:text-white transition-colors">How it Works</a>
+      <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+      <a href="#testimonials" class="hover:text-white transition-colors">Reviews</a>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="#" class="btn-ghost hidden md:inline-flex px-4 py-2 rounded-lg text-sm">Log in</a>
+      <a href="#" class="btn-primary inline-flex px-4 py-2 rounded-lg text-sm">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ────────────────────────── HERO ────────────────────────── -->
+<section class="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-16 overflow-hidden">
+
+  <!-- Blobs -->
+  <div class="blob w-96 h-96" style="background:#4F8EF7;top:-80px;left:-100px;"></div>
+  <div class="blob w-80 h-80" style="background:#9B5CF6;bottom:0;right:-80px;"></div>
+  <div class="blob w-72 h-72" style="background:#22D3EE;top:30%;left:60%;"></div>
+
+  <!-- Grid lines subtle -->
+  <div class="absolute inset-0 opacity-5" style="background-image:linear-gradient(rgba(79,142,247,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,0.4) 1px,transparent 1px);background-size:60px 60px;z-index:0;"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto">
+
+    <!-- Badge -->
+    <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm text-slate-300 mb-8 fade-up">
+      <span class="pulse-dot w-2 h-2 rounded-full" style="background:#22D3EE;"></span>
+      Trusted by <strong class="text-white">10,000+ creators</strong> worldwide
+    </div>
+
+    <!-- Headline -->
+    <h1 class="font-display text-5xl md:text-7xl font-800 leading-tight mb-6 fade-up" style="font-family:'Syne',sans-serif;font-weight:800;line-height:1.08;" data-delay="100">
+      Write Smarter<br>
+      <span class="grad-text">with AI</span>
+    </h1>
+
+    <!-- Sub -->
+    <p class="text-lg md:text-xl text-slate-400 max-w-xl mx-auto mb-10 leading-relaxed fade-up" data-delay="200">
+      Generate high-quality content in seconds using powerful AI tools. No writer's block, ever again.
+    </p>
+
+    <!-- CTAs -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center fade-up" data-delay="300">
+      <a href="#" class="btn-primary px-8 py-4 rounded-xl text-base inline-flex items-center gap-2">
+        Get Started Free
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#how" class="btn-ghost px-8 py-4 rounded-xl text-base inline-flex items-center gap-2">
+        See how it works
+      </a>
+    </div>
+
+    <!-- Social proof avatars -->
+    <div class="flex items-center justify-center gap-3 mt-12 fade-up" data-delay="400">
+      <div class="flex -space-x-2">
+        <div class="w-9 h-9 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#4F8EF7,#22D3EE);">A</div>
+        <div class="w-9 h-9 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#9B5CF6,#4F8EF7);">M</div>
+        <div class="w-9 h-9 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#22D3EE,#9B5CF6);">J</div>
+        <div class="w-9 h-9 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#F59E0B,#EF4444);">S</div>
+        <div class="w-9 h-9 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs" style="background:#1E293B;color:#94A3B8;">+9k</div>
+      </div>
+      <div class="text-sm text-slate-400">
+        <span class="stars text-xs">★★★★★</span>
+        <span class="ml-2 text-white font-medium" style="font-family:'Syne',sans-serif;">4.9/5</span>
+        <span class="ml-1">from 2,000+ reviews</span>
+      </div>
+    </div>
+
+    <!-- Hero mockup card -->
+    <div class="mt-16 glass rounded-2xl p-6 max-w-2xl mx-auto text-left fade-up" data-delay="500">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-3 h-3 rounded-full bg-red-500 opacity-70"></div>
+        <div class="w-3 h-3 rounded-full bg-yellow-500 opacity-70"></div>
+        <div class="w-3 h-3 rounded-full bg-green-500 opacity-70"></div>
+        <span class="ml-3 text-xs text-slate-500" style="font-family:monospace;">synthra.ai — editor</span>
+      </div>
+      <div class="text-sm text-slate-400 mb-3">✏️ <span class="text-slate-300">Prompt:</span> Write a product description for a noise-cancelling headphone</div>
+      <div class="h-px mb-3" style="background:var(--border);"></div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        <span class="grad-text font-medium" style="font-family:'Syne',sans-serif;">Synthra ✦</span><br>
+        Escape into pure sound with our ProSound ANC headphones. Engineered for focus, built for comfort — block out the world and let your music breathe. With 40-hour battery life and studio-grade clarity, every note lands exactly where it should.
+        <span class="animate-pulse text-blue-400">|</span>
+      </p>
+      <div class="flex items-center justify-between mt-4">
+        <span class="text-xs text-slate-500">Generated in 1.3s • 72 words • SEO-ready</span>
+        <button class="text-xs btn-primary px-3 py-1 rounded-lg">Copy ↗</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────── FEATURES ────────────────────────── -->
+<section id="features" class="relative py-28 px-6 overflow-hidden">
+  <div class="blob w-96 h-96 opacity-10" style="background:#9B5CF6;top:0;right:-100px;"></div>
+
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="text-center mb-16 fade-up">
+      <div class="section-divider"></div>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mb-4" style="font-family:'Syne',sans-serif;font-weight:700;">
+        Everything you need to <span class="grad-text">create faster</span>
+      </h2>
+      <p class="text-slate-400 max-w-lg mx-auto">Four core pillars that make Synthra the most powerful writing AI on the market.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+      <!-- Card 1 -->
+      <div class="feature-card glass rounded-2xl p-6 fade-up" data-delay="0">
+        <div class="icon-box mb-5">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3L4 7.5V16.5L12 21L20 16.5V7.5L12 3Z" stroke="#4F8EF7" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 3V21M4 7.5L20 16.5M20 7.5L4 16.5" stroke="#4F8EF7" stroke-width="1.5" stroke-opacity="0.4"/></svg>
+        </div>
+        <h3 class="font-display text-lg font-600 mb-2" style="font-family:'Syne',sans-serif;font-weight:600;">AI Writing Assistant</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Context-aware suggestions that match your voice and style. Adapts to any niche or industry in real time.</p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="feature-card glass rounded-2xl p-6 fade-up" data-delay="80">
+        <div class="icon-box mb-5">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#9B5CF6" stroke-width="1.5"/><path d="M12 3C12 3 8 7 8 12C8 17 12 21 12 21" stroke="#9B5CF6" stroke-width="1.5"/><path d="M12 3C12 3 16 7 16 12C16 17 12 21 12 21" stroke="#9B5CF6" stroke-width="1.5"/><path d="M3 12H21" stroke="#9B5CF6" stroke-width="1.5"/></svg>
+        </div>
+        <h3 class="font-display text-lg font-600 mb-2" style="font-family:'Syne',sans-serif;font-weight:600;">Multi-language Support</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Generate fluent content in 30+ languages. Perfect for global brands and international content strategies.</p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="feature-card glass rounded-2xl p-6 fade-up" data-delay="160">
+        <div class="icon-box mb-5">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/><path d="M10 7V10L12 12" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="font-display text-lg font-600 mb-2" style="font-family:'Syne',sans-serif;font-weight:600;">SEO Optimized Content</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Built-in keyword density, meta structure, and readability scoring so your content ranks from day one.</p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="feature-card glass rounded-2xl p-6 fade-up" data-delay="240">
+        <div class="icon-box mb-5">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13 10V3L4 14H11V21L20 10H13Z" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="font-display text-lg font-600 mb-2" style="font-family:'Syne',sans-serif;font-weight:600;">One-click Generation</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">From prompt to polished copy in under two seconds. Regenerate, refine, and export with zero friction.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────── HOW IT WORKS ────────────────────────── -->
+<section id="how" class="py-28 px-6 relative overflow-hidden">
+  <div class="blob w-80 h-80 opacity-10" style="background:#4F8EF7;bottom:0;left:-60px;"></div>
+
+  <div class="max-w-5xl mx-auto relative z-10">
+    <div class="text-center mb-16 fade-up">
+      <div class="section-divider"></div>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mb-4" style="font-family:'Syne',sans-serif;font-weight:700;">
+        Three steps. <span class="grad-text">Done.</span>
+      </h2>
+      <p class="text-slate-400 max-w-lg mx-auto">The simplest path from idea to published content you've ever experienced.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8 relative">
+
+      <!-- connector lines (hidden on mobile) -->
+      <div class="hidden md:block absolute" style="top:34px;left:calc(33.33% - 10px);width:calc(33.33% + 20px);height:1px;background:linear-gradient(90deg,rgba(79,142,247,0.6),rgba(155,92,246,0.3));z-index:0;"></div>
+      <div class="hidden md:block absolute" style="top:34px;left:calc(66.66% - 10px);width:calc(33.33% + 20px);height:1px;background:linear-gradient(90deg,rgba(155,92,246,0.3),rgba(34,211,238,0.6));z-index:0;"></div>
+
+      <!-- Step 1 -->
+      <div class="text-center relative z-10 fade-up" data-delay="0">
+        <div class="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center font-display text-2xl font-800 relative" style="background:linear-gradient(135deg,#4F8EF7,#6366F1);font-family:'Syne',sans-serif;font-weight:800;box-shadow:0 0 30px rgba(79,142,247,0.4);">
+          1
+        </div>
+        <h3 class="font-display text-xl font-600 mb-3" style="font-family:'Syne',sans-serif;font-weight:600;">Enter Your Prompt</h3>
+        <p class="text-sm text-slate-400 leading-relaxed max-w-xs mx-auto">Type a topic, paste a brief, or describe the content you need. Be as specific or as vague as you like.</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="text-center relative z-10 fade-up" data-delay="120">
+        <div class="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center font-display text-2xl font-800" style="background:linear-gradient(135deg,#6366F1,#9B5CF6);font-family:'Syne',sans-serif;font-weight:800;box-shadow:0 0 30px rgba(155,92,246,0.4);">
+          2
+        </div>
+        <h3 class="font-display text-xl font-600 mb-3" style="font-family:'Syne',sans-serif;font-weight:600;">Generate Content</h3>
+        <p class="text-sm text-slate-400 leading-relaxed max-w-xs mx-auto">Our AI processes your input instantly, producing polished, human-sounding content optimized for your goal.</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="text-center relative z-10 fade-up" data-delay="240">
+        <div class="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center font-display text-2xl font-800" style="background:linear-gradient(135deg,#9B5CF6,#22D3EE);font-family:'Syne',sans-serif;font-weight:800;box-shadow:0 0 30px rgba(34,211,238,0.4);">
+          3
+        </div>
+        <h3 class="font-display text-xl font-600 mb-3" style="font-family:'Syne',sans-serif;font-weight:600;">Copy & Publish</h3>
+        <p class="text-sm text-slate-400 leading-relaxed max-w-xs mx-auto">One click to copy. Export to Notion, WordPress, or anywhere else. Your content is live in minutes.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────── PRICING ────────────────────────── -->
+<section id="pricing" class="py-28 px-6 relative overflow-hidden">
+  <div class="blob w-96 h-96 opacity-10" style="background:#22D3EE;top:10%;right:-100px;"></div>
+
+  <div class="max-w-5xl mx-auto relative z-10">
+    <div class="text-center mb-16 fade-up">
+      <div class="section-divider"></div>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mb-4" style="font-family:'Syne',sans-serif;font-weight:700;">
+        Simple, <span class="grad-text">honest pricing</span>
+      </h2>
+      <p class="text-slate-400 max-w-lg mx-auto">Start for free. Scale as you grow. Cancel anytime — no contracts, no surprises.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 items-stretch">
+
+      <!-- Free -->
+      <div class="price-card glass rounded-2xl p-8 flex flex-col fade-up" data-delay="0">
+        <div class="mb-6">
+          <div class="text-xs uppercase tracking-widest text-slate-500 mb-2" style="font-family:'Syne',sans-serif;">Free</div>
+          <div class="flex items-end gap-1">
+            <span class="font-display text-4xl font-800 text-white" style="font-family:'Syne',sans-serif;font-weight:800;">$0</span>
+            <span class="text-slate-500 mb-1">/month</span>
+          </div>
+        </div>
+        <ul class="space-y-3 text-sm text-slate-400 flex-1 mb-8">
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> 10,000 words/month</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> 5 languages</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Basic templates</li>
+          <li class="flex items-center gap-2"><span class="text-slate-600">✗</span> <span class="text-slate-600">SEO analysis</span></li>
+          <li class="flex items-center gap-2"><span class="text-slate-600">✗</span> <span class="text-slate-600">Priority support</span></li>
+        </ul>
+        <a href="#" class="btn-ghost w-full py-3 rounded-xl text-center text-sm block">Get started</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="price-card price-popular glass rounded-2xl p-8 flex flex-col relative fade-up" data-delay="100">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+          <span class="text-xs font-600 px-3 py-1 rounded-full text-white" style="font-family:'Syne',sans-serif;font-weight:600;background:linear-gradient(135deg,#4F8EF7,#9B5CF6);">Most Popular</span>
+        </div>
+        <div class="mb-6">
+          <div class="text-xs uppercase tracking-widest text-blue-400 mb-2" style="font-family:'Syne',sans-serif;">Pro</div>
+          <div class="flex items-end gap-1">
+            <span class="font-display text-4xl font-800 text-white" style="font-family:'Syne',sans-serif;font-weight:800;">$19</span>
+            <span class="text-slate-500 mb-1">/month</span>
+          </div>
+        </div>
+        <ul class="space-y-3 text-sm text-slate-300 flex-1 mb-8">
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> 100,000 words/month</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> 30+ languages</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> All templates</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> SEO analysis</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Priority support</li>
+        </ul>
+        <a href="#" class="btn-primary w-full py-3 rounded-xl text-center text-sm block">Start free trial</a>
+      </div>
+
+      <!-- Business -->
+      <div class="price-card glass rounded-2xl p-8 flex flex-col fade-up" data-delay="200">
+        <div class="mb-6">
+          <div class="text-xs uppercase tracking-widest text-slate-500 mb-2" style="font-family:'Syne',sans-serif;">Business</div>
+          <div class="flex items-end gap-1">
+            <span class="font-display text-4xl font-800 text-white" style="font-family:'Syne',sans-serif;font-weight:800;">Custom</span>
+          </div>
+        </div>
+        <ul class="space-y-3 text-sm text-slate-400 flex-1 mb-8">
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Unlimited words</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> 30+ languages</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Custom templates & tone</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Team collaboration</li>
+          <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Dedicated account manager</li>
+        </ul>
+        <a href="#" class="btn-ghost w-full py-3 rounded-xl text-center text-sm block">Contact sales</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────── TESTIMONIALS ────────────────────────── -->
+<section id="testimonials" class="py-28 px-6 relative overflow-hidden">
+  <div class="blob w-80 h-80 opacity-10" style="background:#9B5CF6;bottom:0;left:-60px;"></div>
+
+  <div class="max-w-5xl mx-auto relative z-10">
+    <div class="text-center mb-16 fade-up">
+      <div class="section-divider"></div>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mb-4" style="font-family:'Syne',sans-serif;font-weight:700;">
+        Loved by <span class="grad-text">creators</span>
+      </h2>
+      <p class="text-slate-400 max-w-lg mx-auto">Real words from the people who use Synthra every single day.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- T1 -->
+      <div class="testimonial-card glass rounded-2xl p-7 fade-up" data-delay="0">
+        <div class="stars text-sm mb-4">★★★★★</div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6">"Synthra cut my content creation time in half. I run a marketing agency and we used to spend days on client blog posts. Now it's a morning task. The SEO features alone are worth every penny."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm" style="background:linear-gradient(135deg,#4F8EF7,#22D3EE);">AL</div>
+          <div>
+            <div class="text-sm font-600 text-white" style="font-family:'Syne',sans-serif;font-weight:600;">Alex Lin</div>
+            <div class="text-xs text-slate-500">Founder, ContentCo Agency</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- T2 -->
+      <div class="testimonial-card glass rounded-2xl p-7 fade-up" data-delay="120">
+        <div class="stars text-sm mb-4">★★★★★</div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6">"I've tried every AI writing tool out there. Synthra is the only one that doesn't sound robotic. The multi-language support is genuinely impressive — my Spanish copy reads like a native speaker wrote it."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm" style="background:linear-gradient(135deg,#9B5CF6,#4F8EF7);">MR</div>
+          <div>
+            <div class="text-sm font-600 text-white" style="font-family:'Syne',sans-serif;font-weight:600;">Maria Reyes</div>
+            <div class="text-xs text-slate-500">E-commerce brand owner</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- T3 -->
+      <div class="testimonial-card glass rounded-2xl p-7 fade-up" data-delay="240">
+        <div class="stars text-sm mb-4">★★★★★</div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6">"As a solo developer building SaaS products, writing copy was always my weakest point. Synthra changed everything. Product descriptions, landing pages, release notes — it handles them all beautifully."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm" style="background:linear-gradient(135deg,#22D3EE,#9B5CF6);">JK</div>
+          <div>
+            <div class="text-sm font-600 text-white" style="font-family:'Syne',sans-serif;font-weight:600;">Jonas Klein</div>
+            <div class="text-xs text-slate-500">Indie Developer & Maker</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────── FINAL CTA ────────────────────────── -->
+<section class="py-28 px-6 relative overflow-hidden">
+  <div class="blob w-96 h-96 opacity-20" style="background:#4F8EF7;top:-80px;left:30%;transform:translateX(-50%);"></div>
+  <div class="blob w-72 h-72 opacity-15" style="background:#9B5CF6;bottom:-40px;right:20%;"></div>
+
+  <div class="max-w-3xl mx-auto text-center relative z-10 fade-up">
+    <div class="glass rounded-3xl p-12 md:p-16" style="background:linear-gradient(135deg,rgba(79,142,247,0.06),rgba(155,92,246,0.08));border-color:rgba(79,142,247,0.2);">
+      <div class="w-14 h-14 rounded-2xl mx-auto mb-6 flex items-center justify-center" style="background:linear-gradient(135deg,#4F8EF7,#9B5CF6);box-shadow:0 0 40px rgba(79,142,247,0.5);">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 2L24.5 8.25V20.75L14 27L3.5 20.75V8.25L14 2Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 9L18 14L14 19L10 14L14 9Z" fill="white" opacity="0.8"/></svg>
+      </div>
+
+      <h2 class="font-display text-4xl md:text-5xl font-800 mb-4" style="font-family:'Syne',sans-serif;font-weight:800;">
+        Start writing smarter<br><span class="grad-text">today</span>
+      </h2>
+      <p class="text-slate-400 max-w-md mx-auto mb-10 leading-relaxed">
+        Join 10,000+ creators who've already switched to AI-powered content. Free to start — no credit card required.
+      </p>
+      <a href="#" class="btn-primary inline-flex items-center gap-2 px-10 py-4 rounded-xl text-base">
+        Get Started Free
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <p class="text-xs text-slate-600 mt-4">No credit card needed · Free plan forever · Cancel anytime</p>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────── FOOTER ────────────────────────── -->
+<footer class="border-t px-6 py-10" style="border-color:var(--border);">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+    <div class="flex items-center gap-2" style="font-family:'Syne',sans-serif;font-weight:700;color:#E2E8F0;">
+      <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:linear-gradient(135deg,#4F8EF7,#9B5CF6);">
+        <svg width="10" height="10" viewBox="0 0 14 14" fill="none"><path d="M7 1L12.5 4.25V10.75L7 14L1.5 10.75V4.25L7 1Z" fill="white" opacity="0.9"/></svg>
+      </span>
+      Synthra
+    </div>
+    <div class="flex gap-6 text-slate-500">
+      <a href="#" class="hover:text-white transition-colors">Privacy</a>
+      <a href="#" class="hover:text-white transition-colors">Terms</a>
+      <a href="#" class="hover:text-white transition-colors">Docs</a>
+      <a href="#" class="hover:text-white transition-colors">Blog</a>
+    </div>
+    <div>© 2025 Synthra Inc. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- ────────────────────────── SCRIPTS ────────────────────────── -->
+<script>
+  // Scroll-triggered fade-up
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const delay = el.dataset.delay || 0;
+        setTimeout(() => el.classList.add('visible'), parseInt(delay));
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Smooth nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  const scrollSpy = () => {
+    const scrollY = window.scrollY;
+    sections.forEach(sec => {
+      if (scrollY >= sec.offsetTop - 80) {
+        navLinks.forEach(a => {
+          a.style.color = '';
+          if (a.getAttribute('href') === '#' + sec.id) a.style.color = '#fff';
+        });
+      }
+    });
+  };
+  window.addEventListener('scroll', scrollSpy);
+</script>
+
+</body>
+</html>
